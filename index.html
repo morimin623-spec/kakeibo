@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#cfc6b4">
 <title>家計簿</title>
-<meta name="claude:search" content="昔の電卓をかたどったスマホ向けのシンプルな家計簿アプリ。緑がかった液晶に7セグメントの数字で今月の支出合計が大きく出て、ベージュの本体のキーで金額を打ち、オレンジの記録キーで保存する。食費・日用品・交通・娯楽・その他の5分類と日付を選べ、分類別合計と記録一覧はレシート用紙のように下に印字され、日付や分類の変更、削除もできる。">
+<meta name="claude:search" content="昔の電卓をかたどったスマホ向けのシンプルな家計簿アプリ。緑がかった液晶に7セグメントの数字で今月の支出合計が大きく出て、ベージュの本体のキーで金額を打ち、オレンジの記録キーで保存する。食費・日用品・交通・娯楽・その他の5分類と日付を選べ、分類別合計と記録一覧はレシート用紙のように下に印字され、各行に1行メモを残せて、日付や分類の変更、削除もできる。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
@@ -69,11 +69,11 @@ body{font:16px/1.5 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-s
 .k:disabled{filter:saturate(.4);opacity:.75}
 .fr{display:grid;grid-template-columns:44px 44px minmax(0,1fr);gap:8px;margin:14px 0 0}
 .fr .k{height:40px;font-size:15px}
-.date{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;white-space:nowrap}
+.date{font-family:"Share Tech Mono",monospace !important;letter-spacing:.04em;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;white-space:nowrap}
 .date input,.row .d input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;font-size:16px;cursor:pointer}
 .date.past::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--led);box-shadow:0 0 5px var(--led)}
 .lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--print);margin:12px 4px 4px}
-.cats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.cats{margin-top:12px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
 .cats .k{height:40px;font-size:13px;white-space:nowrap;padding:0 2px}
 .cats .k[aria-pressed=true]::before{content:"";position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--led);box-shadow:0 0 5px var(--led)}
 .pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:16px 0 0}
@@ -90,7 +90,11 @@ body{font:16px/1.5 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-s
 .br .v{text-align:right;white-space:nowrap}
 .tot{display:flex;justify-content:space-between;font-size:16px;padding-top:4px}
 .list{list-style:none;margin:0;padding:0}
-.row{display:flex;align-items:center;gap:6px;min-height:46px;border-bottom:1px dotted #d6d0c2}
+.row{border-bottom:1px dotted #d6d0c2;padding:2px 0 4px}
+.r1{display:flex;align-items:center;gap:6px;min-height:44px}
+.memo{display:block;width:100%;border:0;border-radius:4px;background:transparent;color:var(--pink);font:16px "DotGothic16",monospace;padding:2px 4px 2px 3.1em;height:30px}
+.memo::placeholder{color:#b9b2a4}
+.memo:focus{outline:1px dashed var(--pmute);background:#f3efe4}
 .row .d{position:relative;width:3.1em;flex:none;color:var(--pmute);text-decoration:underline dotted;text-underline-offset:3px}
 .row select{flex:none;height:32px;border:1px solid #d6d0c2;border-radius:6px;background:transparent;color:var(--pink);font:16px "DotGothic16",monospace;padding:0 2px;max-width:5.6em}
 .row .a{flex:1;text-align:right;white-space:nowrap}
@@ -118,12 +122,11 @@ body{font:16px/1.5 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-s
    <div class="num big" id="total"></div>
    <div class="sub off" id="entry"><span class="tag">入力</span><div class="num" id="amt"></div></div>
   </div></div>
-  <div class="st" id="st"><i></i><span id="stt">読み込み中…</span></div>
+  <div class="st" id="st" hidden><i></i><span id="stt"></span></div>
   <div class="fr">
    <button class="k kf" id="prev" aria-label="前の月">◀</button><button class="k kf" id="next" aria-label="次の月">▶</button>
-   <label class="k kf date" id="dateBox"><span id="dateTxt">今日</span><span aria-hidden="true">▾</span><input type="date" id="dateIn" aria-label="記録する日付"></label>
+   <label class="k kf date" id="dateBox"><span id="dateTxt"></span><span aria-hidden="true">▾</span><input type="date" id="dateIn" aria-label="記録する日付"></label>
   </div>
-  <div class="lbl"><span>分類</span><span>選ばなければ「その他」</span></div>
   <div class="cats" id="cats"></div>
   <div class="pad" id="pad">
    <button class="k kn" data-k="7">7</button><button class="k kn" data-k="8">8</button><button class="k kn" data-k="9">9</button><button class="k kf" data-k="bs" aria-label="1文字消す">⌫</button>
@@ -139,7 +142,6 @@ body{font:16px/1.5 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-s
   <p class="bkn" id="bkn">記録はこのiPhoneの中だけにあります。月に一度の書き出しがおすすめです。</p>
  </div>
 </div>
-<div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="tundo">元に戻す</button></div>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -159,7 +161,7 @@ let typed='', view=ymOf(Date.now()), armed=null, undoFn=null, toastT=null;
 
 function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LS)||'{}');entries=s.entries||{};pending=s.pending||{}}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({entries,pending}))}catch(e){}}
-function status(t,err){$('stt').textContent=t;$('st').classList.toggle('err',!!err)}
+function status(t,err){$('stt').textContent=err?t:'';$('st').hidden=!err;$('st').classList.toggle('err',!!err)}
 function shiftYm(ym,d){let [y,m]=ym.split('-').map(Number);m+=d;while(m<1){m+=12;y--}while(m>12){m-=12;y++}return y+'-'+String(m).padStart(2,'0')}
 
 // 7セグ表示: 3桁ごとに上付きの区切り、背面に消えた「8」
@@ -170,7 +172,9 @@ function seg(el,n,digits){
   el.setAttribute('aria-label',fmt(n)+'円');
 }
 
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function render(){
+  const fm=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.memo;
   const now=ymOf(Date.now()), [y,m]=view.split('-').map(Number);
   $('mlabel').textContent=y+'.'+String(m).padStart(2,'0');
   $('next').disabled=view>=now;
@@ -184,15 +188,15 @@ function render(){
   const today=dkey(Date.now());
   $('list').innerHTML=rows.length?rows.map(([id,e])=>{
     const d=new Date(e.at), c=catOf(e);
-    return '<li class="row'+(id===newId?' new':'')+'"><label class="d">'+(d.getMonth()+1)+'/'+d.getDate()+'<input type="date" data-date="'+id+'" value="'+dkey(e.at)+'" max="'+today+'" aria-label="日付を変更"></label><select data-cat="'+id+'" aria-label="分類を変更">'+CATS.map(([k,l])=>'<option value="'+k+'"'+(k===c?' selected':'')+'>'+l+'</option>').join('')+'</select><span class="a">¥'+fmt(e.amount)+'</span><button data-del="'+id+'"'+(armed===id?' class="sure">消す?':'>削除')+'</button></li>'}).join(''):'<li class="none">まだ記録がありません</li>';
+    return '<li class="row'+(id===newId?' new':'')+'"><div class="r1"><label class="d">'+(d.getMonth()+1)+'/'+d.getDate()+'<input type="date" data-date="'+id+'" value="'+dkey(e.at)+'" max="'+today+'" aria-label="日付を変更"></label><select data-cat="'+id+'" aria-label="分類を変更">'+CATS.map(([k,l])=>'<option value="'+k+'"'+(k===c?' selected':'')+'>'+l+'</option>').join('')+'</select><span class="a">¥'+fmt(e.amount)+'</span><button data-del="'+id+'"'+(armed===id?' class="sure">消す?':'>削除')+'</button></div><input class="memo" data-memo="'+id+'" maxlength="40" enterkeyhint="done" placeholder="＋ メモ" aria-label="メモ" value="'+esc(e.memo||'')+'"></li>'}).join(''):'<li class="none">まだ記録がありません</li>';
   newId=null;
+  if(fm){const el=document.querySelector('[data-memo="'+fm+'"]');if(el)el.focus()}
 }
 function renderOpts(){
   const today=dkey(Date.now());
   $('dateIn').max=today; $('dateIn').value=selDate||today;
   const past=selDate&&selDate!==today;
-  if(past){const d=new Date(atOn(selDate,Date.now()));$('dateTxt').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日（'+W[d.getDay()]+'）'}
-  else $('dateTxt').textContent='日付：今日';
+  $('dateTxt').textContent=(selDate||today).replace(/-/g,'/');
   $('dateBox').classList.toggle('past',!!past);
   $('cats').innerHTML=CATS.map(([k,l])=>'<button class="k kf" data-c="'+k+'" aria-pressed="'+(selCat===k)+'">'+l+'</button>').join('');
 }
@@ -202,13 +206,10 @@ function renderTyped(){
   $('entry').classList.toggle('off',!n);
   $('rec').disabled=!n;
 }
-function toast(msg,undo){
-  $('tmsg').textContent=msg;undoFn=undo;$('tundo').hidden=!undo;$('toast').classList.add('on');
-  clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').classList.remove('on');undoFn=null},4500);
-}
+function toast(){}
 
 function push(id){ delete pending[id]; saveLocal() }
-function put(id,e){ if(e) entries[id]=e; else delete entries[id]; pending[id]=e; saveLocal(); render(); push(id) }
+function put(id,e,quiet){ if(e) entries[id]=e; else delete entries[id]; pending[id]=e; saveLocal(); if(!quiet)render(); push(id) }
 
 function record(){
   const n=Number(typed||0); if(!n) return;
@@ -231,10 +232,12 @@ $('pad').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b&
 $('rec').addEventListener('click',record);
 $('cats').addEventListener('click',ev=>{const c=ev.target.closest('button')?.dataset.c;if(!c)return;selCat=selCat===c?null:c;renderOpts()});
 $('dateIn').addEventListener('change',ev=>{const v=ev.target.value;selDate=v&&v<=dkey(Date.now())?v:'';renderOpts()});
+$('list').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.dataset.memo){ev.preventDefault();ev.target.blur()}});
 $('list').addEventListener('change',ev=>{
   const t=ev.target;
   if(t.dataset.date){const id=t.dataset.date,e=entries[id];if(!e||!t.value||t.value>dkey(Date.now())){render();return}
     const old=e;put(id,{...e,at:atOn(t.value,e.at)});toast('日付を変更しました',()=>put(id,old))}
+  else if(t.dataset.memo){const id=t.dataset.memo,e=entries[id];if(!e)return;const v=t.value.trim().slice(0,40);if(v===(e.memo||''))return;const old=e;const n={...e};if(v)n.memo=v;else delete n.memo;put(id,n,true);toast(v?'メモを残しました':'メモを消しました',()=>put(id,old))}
   else if(t.dataset.cat){const id=t.dataset.cat,e=entries[id];if(!e)return;const old=e;put(id,{...e,cat:t.value});toast(CN[t.value]+'に変更しました',()=>put(id,old))}
 });
 document.addEventListener('keydown',ev=>{
@@ -253,14 +256,12 @@ $('list').addEventListener('click',ev=>{
 });
 $('prev').addEventListener('click',()=>{view=shiftYm(view,-1);armed=null;render()});
 $('next').addEventListener('click',()=>{view=shiftYm(view,1);armed=null;render()});
-$('tundo').addEventListener('click',()=>{if(undoFn)undoFn();undoFn=null;$('toast').classList.remove('on')});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();renderOpts()}});
 
 loadLocal(); render(); renderOpts(); renderTyped();
 
-status('このiPhoneに保存');
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 $('exp').addEventListener('click',async()=>{
   const json=JSON.stringify({app:'kakeibo',v:1,exported:Date.now(),entries},null,1);
   const name='kakeibo-'+dkey(Date.now())+'.json';
@@ -273,9 +274,9 @@ $('imp').addEventListener('change',async ev=>{
   try{
     const d=JSON.parse(await f.text()), src=d&&d.entries; if(!src||typeof src!=='object') throw 0;
     let n=0;
-    for(const [id,e] of Object.entries(src)){ if(e&&typeof e.amount==='number'&&typeof e.at==='number'&&!entries[id]){entries[id]={amount:Math.round(e.amount),at:e.at,cat:CN[e.cat]?e.cat:'other'};n++} }
-    saveLocal(); render(); toast(n+'件を読み込みました',null);
-  }catch(e){ toast('このファイルは読み込めませんでした',null) }
+    for(const [id,e] of Object.entries(src)){ if(e&&typeof e.amount==='number'&&typeof e.at==='number'&&!entries[id]){entries[id]={amount:Math.round(e.amount),at:e.at,cat:CN[e.cat]?e.cat:'other',memo:typeof e.memo==='string'?e.memo.slice(0,40):''};n++} }
+    saveLocal(); render(); $('bkn').textContent=n+'件を読み込みました。';
+  }catch(e){ $('bkn').textContent='このファイルは読み込めませんでした。' }
 });
 }
 </script>
